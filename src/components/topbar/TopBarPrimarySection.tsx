@@ -82,14 +82,6 @@ export function TopBarPrimarySection({
             {profileName}
             {hasAdditionalAccounts && <span>+</span>}
           </span>
-          <button
-            type="button"
-            onClick={onReplaceFile}
-            title="Upload a different JSON file"
-            className="text-lg transition hover:scale-110 cursor-pointer"
-          >
-            &#128259;
-          </button>
         </div>
         <div className="flex-1 text-center text-[0.65rem] text-slate-400 lg:text-xs">
           <span className="font-semibold text-slate-100">

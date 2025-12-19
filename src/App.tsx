@@ -13,12 +13,18 @@ import { TopBar } from "./components/TopBar";
 import { useStatsStore } from "./lib/store";
 import { useDataBounds } from "./lib/hooks";
 
+import { dataFetch } from "./lib/dataFetch";
+
 export function App() {
   const rangeStart = useStatsStore((state) => state.rangeStart);
   const rangeEnd = useStatsStore((state) => state.rangeEnd);
   const setRangeStart = useStatsStore((state) => state.setRangeStart);
   const setRangeEnd = useStatsStore((state) => state.setRangeEnd);
   const resetData = useStatsStore((state) => state.resetData);
+  const setGames = useStatsStore((state) => state.setGames);
+  const setActiveFileName = useStatsStore((state) => state.setActiveFileName);
+  const setCollectorVisible = useStatsStore((state) => state.setCollectorVisible);
+  const resetRange = useStatsStore((state) => state.resetRange);
 
   const { min: minDate, max: maxDate } = useDataBounds();
 
@@ -40,12 +46,26 @@ export function App() {
     resetData();
   }, [resetData]);
 
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const payload = await dataFetch();
+        setGames(payload);
+      } catch (error) {
+        console.error("获取游戏数据失败:", error);
+      }
+    }
+
+    fetchData();
+    setActiveFileName("game_history.json");
+    setCollectorVisible(false);
+    resetRange();
+  }, [setGames, setActiveFileName, setCollectorVisible, resetRange]);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
         <TopBar onReplaceFile={handleReplaceFile} />
-
-        <HistoryCollector />
 
         <GamesPlayedSection />
         <DifferentialSection />
