@@ -9,27 +9,18 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
-const container = document.getElementById("main-content")!;
 const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
 
-let active = false;
-
 function renderApp() {
   const element = document.getElementById("jnet-stats-root");
   if(!element) {
-    active = false;
-    return;
+    throw new Error("no root for render!")
   }
 
-  if(active) {
-    return;
-  }
-
-  active = true;
   if(import.meta.hot) {
     // With hot module reloading, `import.meta.hot.data` is persisted.
     const root = (import.meta.hot.data.root ??= createRoot(element));
@@ -40,15 +31,4 @@ function renderApp() {
   }
 }
 
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.type === "childList") {
-      renderApp();
-    }
-  });
-});
-
-observer.observe(container, {
-  childList: true,
-  subtree: true,
-});
+window.jnetPluginStatsDashboard = renderApp;
